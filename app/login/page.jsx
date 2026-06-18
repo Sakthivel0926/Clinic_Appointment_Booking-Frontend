@@ -1,11 +1,41 @@
 "use client";
 
-import { useState } from "react"; import Link from "next/link"; import Navbar from "@/components/Navbar"; import Alert from "@/components/Alert"; import GoogleSignInButton from "@/components/GoogleSignInButton"; import { useAuth } from "@/context/AuthContext";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import Alert from "@/components/Alert";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { useAuth } from "@/context/AuthContext";
 
 const isGoogleEnabled = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
+
+  const searchParams = useSearchParams();
+  const [role, setRole] = useState(null);
+
+  useEffect(() => {
+    const param = searchParams?.get?.("role") || null;
+
+    if (param) {
+      const p = String(param).toLowerCase();
+      if (p === "doctor" || p === "patient") {
+        setRole(p);
+        return;
+      }
+    }
+
+    const stored =
+      typeof window !== "undefined" ? localStorage.getItem("user_role") : null;
+    if (stored) {
+      const s = String(stored).toLowerCase();
+      if (s === "doctor" || s === "patient") {
+        setRole(s);
+      }
+    }
+  }, [searchParams]);
 
   const [loginForm, setLoginForm] = useState({
     username: "",
@@ -25,17 +55,13 @@ export default function LoginPage() {
     const formData = new FormData(event.currentTarget);
 
     const username = String(
-      formData.get("username") || loginForm.username
+      formData.get("username") || loginForm.username,
     ).trim();
 
-    const password = String(
-      formData.get("password") || loginForm.password
-    );
+    const password = String(formData.get("password") || loginForm.password);
 
     if (!username || !password) {
-      setErrorMessage(
-        "Please enter your username/email and password."
-      );
+      setErrorMessage("Please enter your username/email and password.");
       setIsLoading(false);
       return;
     }
@@ -44,8 +70,7 @@ export default function LoginPage() {
       await login(username, password);
     } catch (error) {
       setErrorMessage(
-        error.message ||
-          "Invalid credentials. Please try again."
+        error.message || "Invalid credentials. Please try again.",
       );
     } finally {
       setIsLoading(false);
@@ -59,16 +84,13 @@ export default function LoginPage() {
     try {
       await loginWithGoogle(idToken);
     } catch (error) {
-      setErrorMessage(
-        error.message || "Google sign-in failed."
-      );
+      setErrorMessage(error.message || "Google sign-in failed.");
     } finally {
       setIsGoogleLoading(false);
     }
   };
 
-  const isSubmitting =
-    isLoading || isGoogleLoading;
+  const isSubmitting = isLoading || isGoogleLoading;
 
   return (
     <div className="min-h-screen bg-app">
@@ -76,18 +98,17 @@ export default function LoginPage() {
 
       <div className="mx-auto flex max-w-md flex-col px-4 py-16">
         <div className="card">
-          <h1 className="text-2xl font-bold text-heading">
-            Welcome Back
-          </h1>
+          <h1 className="text-2xl font-bold text-heading">Welcome Back</h1>
 
           <p className="mt-1 text-sm text-muted">
-            Sign in to your account
+            {role === "doctor"
+              ? "Sign in with doctor account"
+              : role === "patient"
+                ? "Sign in to patient account"
+                : "Sign in to your account"}
           </p>
 
-          <Alert
-            message={errorMessage}
-            onClose={() => setErrorMessage("")}
-          />
+          <Alert message={errorMessage} onClose={() => setErrorMessage("")} />
 
           {isGoogleEnabled && (
             <>
@@ -113,14 +134,9 @@ export default function LoginPage() {
             </>
           )}
 
-          <form
-            onSubmit={handleLogin}
-            className="space-y-4"
-          >
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="label-text">
-                Username or Email
-              </label>
+              <label className="label-text">Username or Email</label>
 
               <input
                 type="text"
@@ -140,9 +156,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="label-text">
-                Password
-              </label>
+              <label className="label-text">Password</label>
 
               <input
                 type="password"
@@ -165,25 +179,17 @@ export default function LoginPage() {
               disabled={isSubmitting}
               className="btn-primary w-full"
             >
-              {isLoading
-                ? "Signing In..."
-                : "Sign In"}
+              {isLoading ? "Signing In..." : "Sign In"}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted">
             Don't have an account?{" "}
-            <Link
-              href="/register/patient"
-              className="link-teal"
-            >
+            <Link href="/register/patient" className="link-teal">
               Register as Patient
             </Link>{" "}
             or{" "}
-            <Link
-              href="/register/doctor"
-              className="link-teal"
-            >
+            <Link href="/register/doctor" className="link-teal">
               Register as Doctor
             </Link>
           </p>

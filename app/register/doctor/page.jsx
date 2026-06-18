@@ -8,7 +8,6 @@ import Alert from "@/components/Alert";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 
-
 const REGISTRATION_FIELDS = [
   {
     name: "username",
@@ -40,9 +39,7 @@ const REGISTRATION_FIELDS = [
   },
 ];
 
-const googleEnabled = Boolean(
-  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-);
+const googleEnabled = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
 export default function RegisterDoctorPage() {
   const { register, registerWithGoogle } = useAuth();
@@ -81,9 +78,7 @@ export default function RegisterDoctorPage() {
         phone_number: formData.phone_number.trim(),
       });
     } catch (error) {
-      setError(
-        error.message || "Unable to create account."
-      );
+      setError(error.message || "Unable to create account.");
     } finally {
       setLoading(false);
     }
@@ -96,9 +91,7 @@ export default function RegisterDoctorPage() {
     try {
       await registerWithGoogle(token, "doctor");
     } catch (error) {
-      setError(
-        error.message || "Google registration failed."
-      );
+      setError(error.message || "Google registration failed.");
     } finally {
       setGoogleLoading(false);
     }
@@ -114,10 +107,7 @@ export default function RegisterDoctorPage() {
 
           <div className="mb-6 text-center">
             <div className="mb-3 flex justify-center">
-              <Stethoscope
-                size={40}
-                className="text-teal-600"
-              />
+              <Stethoscope size={40} className="text-teal-600" />
             </div>
 
             <h1 className="text-2xl font-bold text-heading">
@@ -125,15 +115,11 @@ export default function RegisterDoctorPage() {
             </h1>
 
             <p className="mt-2 text-sm text-muted">
-              Join our healthcare platform and manage
-              appointments efficiently.
+              Join our healthcare platform and manage appointments efficiently.
             </p>
           </div>
 
-          <Alert
-            message={error}
-            onClose={() => setError("")}
-          />
+          <Alert message={error} onClose={() => setError("")} />
 
           {/* Google Sign Up */}
 
@@ -163,10 +149,7 @@ export default function RegisterDoctorPage() {
 
           {/* Registration Form */}
 
-          <form
-            onSubmit={handleRegister}
-            className="space-y-4"
-          >
+          <form onSubmit={handleRegister} className="space-y-4">
             {REGISTRATION_FIELDS.map((field) => {
               const Icon = field.icon;
 
@@ -184,12 +167,7 @@ export default function RegisterDoctorPage() {
                     required
                     className="input-field"
                     value={formData[field.name]}
-                    onChange={(e) =>
-                      handleChange(
-                        field.name,
-                        e.target.value
-                      )
-                    }
+                    onChange={(e) => handleChange(field.name, e.target.value)}
                   />
                 </div>
               );
@@ -202,9 +180,7 @@ export default function RegisterDoctorPage() {
             >
               <ArrowRight size={18} />
 
-              {loading
-                ? "Creating Account..."
-                : "Create Account"}
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
@@ -212,10 +188,7 @@ export default function RegisterDoctorPage() {
 
           <p className="mt-6 text-center text-sm text-muted">
             Already have an account?{" "}
-            <Link
-              href="/login"
-              className="link-teal font-medium"
-            >
+            <Link href="/login?role=doctor" className="link-teal font-medium">
               Sign In
             </Link>
           </p>

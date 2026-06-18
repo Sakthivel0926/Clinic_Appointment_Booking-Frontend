@@ -8,9 +8,7 @@ import Alert from "@/components/Alert";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 
-const googleEnabled = Boolean(
-  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-);
+const googleEnabled = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
 const registrationFields = [
   {
@@ -109,10 +107,7 @@ export default function RegisterPatientPage() {
 
           <div className="mb-6 text-center">
             <div className="mb-3 flex justify-center">
-              <UserRound
-                size={42}
-                className="text-teal-600"
-              />
+              <UserRound size={42} className="text-teal-600" />
             </div>
 
             <h1 className="text-2xl font-bold text-heading">
@@ -120,15 +115,12 @@ export default function RegisterPatientPage() {
             </h1>
 
             <p className="mt-2 text-sm text-muted">
-              Create your account to book appointments and
-              manage your healthcare journey.
+              Create your account to book appointments and manage your
+              healthcare journey.
             </p>
           </div>
 
-          <Alert
-            message={error}
-            onClose={() => setError("")}
-          />
+          <Alert message={error} onClose={() => setError("")} />
 
           {/* Google Registration */}
 
@@ -158,10 +150,7 @@ export default function RegisterPatientPage() {
 
           {/* Registration Form */}
 
-          <form
-            onSubmit={handleRegister}
-            className="space-y-4"
-          >
+          <form onSubmit={handleRegister} className="space-y-4">
             {registrationFields.map((field) => {
               const Icon = field.icon;
 
@@ -179,10 +168,7 @@ export default function RegisterPatientPage() {
                     className="input-field"
                     value={formData[field.name]}
                     onChange={(e) =>
-                      handleInputChange(
-                        field.name,
-                        e.target.value
-                      )
+                      handleInputChange(field.name, e.target.value)
                     }
                   />
                 </div>
@@ -196,9 +182,7 @@ export default function RegisterPatientPage() {
             >
               <ArrowRight size={18} />
 
-              {loading
-                ? "Creating Account..."
-                : "Create Account"}
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
@@ -206,10 +190,7 @@ export default function RegisterPatientPage() {
 
           <p className="mt-6 text-center text-sm text-muted">
             Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-medium link-teal"
-            >
+            <Link href="/login?role=patient" className="font-medium link-teal">
               Sign In
             </Link>
           </p>
