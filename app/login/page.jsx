@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Alert from "@/components/Alert";
@@ -13,11 +12,14 @@ const isGoogleEnabled = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
 
-  const searchParams = useSearchParams();
   const [role, setRole] = useState(null);
 
   useEffect(() => {
-    const param = searchParams?.get?.("role") || null;
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const param = new URLSearchParams(window.location.search).get("role");
 
     if (param) {
       const p = String(param).toLowerCase();
@@ -27,15 +29,14 @@ export default function LoginPage() {
       }
     }
 
-    const stored =
-      typeof window !== "undefined" ? localStorage.getItem("user_role") : null;
+    const stored = localStorage.getItem("user_role");
     if (stored) {
       const s = String(stored).toLowerCase();
       if (s === "doctor" || s === "patient") {
         setRole(s);
       }
     }
-  }, [searchParams]);
+  }, []);
 
   const [loginForm, setLoginForm] = useState({
     username: "",
